@@ -455,63 +455,62 @@
   function runMap() {
 
   // ========= STOPS DATA =========
-  // All locations and dates verified against Wikipedia, Academy of American Poets,
-  // EBSCO, Liberation School, and Type Investigations / LRB sources.
+  // Toda la información viene del artículo de Wikipedia sobre Roque Dalton.
   const stops = [
     {
       num: 1,
       place: "San Salvador",
       country: "El Salvador",
       year: "14 de mayo de 1935",
-      phase: "Su origen",
+      phase: "Nacimiento",
       phaseClass: "birth",
       coords: [13.6929, -89.2182],
-      text: "Roque Dalton nació aquí. Su madre era enfermera. Su padre era un hombre rico de Estados Unidos.",
-      detail: "Estudió en una escuela de jesuitas. La escuela era para chicos ricos, pero él no era rico. Esto le hizo enojarse con la sociedad."
+      text: "Aquí nació Roque Dalton. Su mamá era enfermera y se llamaba María García. Su papá se llamaba Winnall Dalton y era un hombre rico de Estados Unidos.",
+      detail: "Estudió en el Externado San José. Es una escuela de jesuitas para niños en San Salvador."
     },
     {
       num: 2,
       place: "Santiago",
       country: "Chile",
-      year: "1953 a 1955",
-      phase: "Sus estudios",
+      year: "Años 1950",
+      phase: "Estudios",
       phaseClass: "birth",
       coords: [-33.4489, -70.6693],
-      text: "A los 18 años se fue a Chile para estudiar leyes. Aquí aprendió mucho sobre el comunismo.",
-      detail: "Conoció al pintor mexicano Diego Rivera. También le gustaron los poemas de Pablo Neruda."
+      text: "Su papá lo mandó a Chile para estudiar derecho en la Universidad de Chile.",
+      detail: "En Chile conoció al pintor mexicano Diego Rivera. También se hizo amigo de muchos estudiantes de izquierda y empezó a interesarse por el socialismo."
     },
     {
       num: 3,
       place: "Moscú",
       country: "Unión Soviética",
       year: "1957",
-      phase: "Festival",
+      phase: "Comunismo",
       phaseClass: "birth",
       coords: [55.7558, 37.6173],
-      text: "Viajó a la Unión Soviética para un festival de jóvenes. En este mismo año entró al Partido Comunista de El Salvador.",
-      detail: "Cuando volvió a su país, empezó a organizar protestas contra el gobierno."
+      text: "En 1957 viajó a la Unión Soviética. Ese mismo año entró al Partido Comunista de El Salvador.",
+      detail: "Después de este viaje, el gobierno de El Salvador lo arrestó por organizar protestas contra el presidente."
     },
     {
       num: 4,
       place: "Ciudad de México",
       country: "México",
-      year: "1961 a 1962",
+      year: "1960 — 1961",
       phase: "Primer exilio",
       phaseClass: "exile",
       coords: [19.4326, -99.1332],
-      text: "En 1960 lo arrestaron. El gobierno lo iba a matar. Pero un golpe militar pasó un día antes y le salvó la vida.",
-      detail: "Después se fue a México. Aquí escribió poemas para sus libros La ventana en el rostro y El turno del ofendido."
+      text: "El gobierno lo metió en la cárcel y lo iba a matar. Pero un día antes hubo un golpe militar contra el presidente Lemus, y Roque se salvó.",
+      detail: "Salió libre y se fue a México. Allí escribió muchos poemas para sus libros La ventana en el rostro y El turno del ofendido."
     },
     {
       num: 5,
       place: "La Habana",
       country: "Cuba",
-      year: "1962 a 1973",
+      year: "Desde 1961",
       phase: "Su nueva casa",
       phaseClass: "exile",
       coords: [23.1136, -82.3666],
-      text: "Cuba fue su casa por muchos años. La revolución cubana acababa de pasar. Aquí publicó casi todos sus libros.",
-      detail: "En 1969 ganó un premio muy importante: Casa de las Américas. Lo ganó por su libro Taberna y otros lugares."
+      text: "En 1961 llegó a La Habana. Vivió en Cuba muchos años y publicó casi todos sus libros.",
+      detail: "En 1969 ganó el premio Casa de las Américas por su libro Taberna y otros lugares. Es un premio muy importante en América Latina."
     },
     {
       num: 6,
@@ -521,41 +520,30 @@
       phase: "La fuga",
       phaseClass: "exile",
       coords: [13.7167, -88.9333],
-      text: "Volvió a El Salvador en secreto. Lo arrestaron otra vez. El gobierno lo iba a matar otra vez.",
-      detail: "Pero un terremoto rompió la pared de su celda. Se escapó y se escondió en una procesión religiosa para huir del país."
+      text: "En 1965 volvió a El Salvador en secreto. Pero lo arrestaron otra vez y lo iban a matar.",
+      detail: "Estaba en la cárcel esperando la muerte. Hubo un terremoto y la pared de su celda se cayó. Roque escapó y se escondió en una procesión religiosa."
     },
     {
       num: 7,
       place: "Praga",
       country: "Checoslovaquia",
-      year: "1965 a 1967",
+      year: "Después de 1965",
       phase: "Periodista",
       phaseClass: "exile",
       coords: [50.0755, 14.4378],
-      text: "En Praga trabajó como periodista. Escribió para una revista comunista internacional.",
-      detail: "Aquí escribió su libro famoso Taberna y otros lugares. También conoció a Miguel Mármol y escribió un libro sobre su vida."
+      text: "Después de escapar, lo mandaron a Praga. Trabajó como periodista para una revista comunista internacional.",
+      detail: "En Praga escribió Taberna y otros lugares, su libro más famoso. También escribió un libro sobre la vida de Miguel Mármol, un comunista salvadoreño."
     },
     {
       num: 8,
-      place: "Hanói",
-      country: "Vietnam del Norte",
-      year: "principios de los años 70",
-      phase: "Solidaridad",
-      phaseClass: "exile",
-      coords: [21.0285, 105.8542],
-      text: "Visitó Vietnam del Norte durante la guerra con Estados Unidos. Quería aprender más sobre la lucha revolucionaria.",
-      detail: "Sus poemas de esta época hablan de la pobreza y de las dictaduras de América Latina."
-    },
-    {
-      num: 9,
       place: "Quezaltepeque",
       country: "El Salvador",
       year: "10 de mayo de 1975",
       phase: "Su muerte",
       phaseClass: "death",
       coords: [13.8333, -89.2667],
-      text: "En 1973 volvió a El Salvador con cara nueva (cirugía plástica) y un nombre falso. Se unió a un grupo guerrillero llamado el ERP.",
-      detail: "Cuatro días antes de cumplir 40 años, sus propios compañeros lo mataron. Lo acusaron de ser espía de la CIA. No era verdad."
+      text: "En 1973 volvió otra vez a El Salvador. Se cambió la cara con cirugía plástica y usó otro nombre. Se unió a un grupo guerrillero llamado el ERP.",
+      detail: "Cuatro días antes de cumplir 40 años, sus propios compañeros del ERP lo mataron. Dijeron que era espía de la CIA, pero no era verdad. Joaquín Villalobos fue uno de los responsables."
     }
   ];
 
