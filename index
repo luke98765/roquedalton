@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Roque Dalton — La vida en mapa</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --cream: #f4ede0;
+    --cream-dark: #e8dcc4;
+    --ink: #1a1410;
+    --ink-soft: #3d342a;
+    --red: #b3261e;
+    --red-deep: #7a1a16;
+    --gold: #c89938;
+    --paper: #faf6ec;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+  }
+
+  /* paper grain overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(26,20,16,0.04) 1px, transparent 0);
+    background-size: 4px 4px;
+    pointer-events: none;
+    z-index: 9999;
+    mix-blend-mode: multiply;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ========= SIDEBAR ========= */
+  .sidebar {
+    background: var(--paper);
+    border-right: 1px solid rgba(26,20,16,0.12);
+    overflow-y: auto;
+    height: 100vh;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--cream-dark); border-radius: 3px; }
+
+  .header {
+    padding: 36px 32px 26px;
+    border-bottom: 1px solid rgba(26,20,16,0.1);
+    background: linear-gradient(180deg, var(--paper) 0%, rgba(244,237,224,0.5) 100%);
+  }
+
+  .eyebrow {
+    font-family: 'Special Elite', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 28px; height: 1px;
+    background: var(--red);
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 44px;
+    line-height: 0.95;
+    color: var(--ink);
+    margin-bottom: 4px;
+    letter-spacing: -0.015em;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--red-deep);
+  }
+
+  .subtitle {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+  }
+
+  .dates {
+    font-family: 'Special Elite', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px dashed rgba(26,20,16,0.2);
+    letter-spacing: 0.05em;
+  }
+
+  .intro {
+    padding: 22px 32px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    border-bottom: 1px solid rgba(26,20,16,0.08);
+    background: rgba(244,237,224,0.3);
+  }
+
+  /* ========= INFO PANEL ========= */
+  .info-panel {
+    padding: 28px 32px 40px;
+    min-height: 360px;
+  }
+
+  .placeholder {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--ink-soft);
+  }
+  .placeholder-icon {
+    font-size: 38px;
+    margin-bottom: 14px;
+    opacity: 0.4;
+  }
+  .placeholder p {
+    font-size: 13px;
+    line-height: 1.55;
+    max-width: 240px;
+    margin: 0 auto;
+  }
+
+  .stop-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .stop-num {
+    font-family: 'Special Elite', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 5px 11px;
+    border-radius: 2px;
+  }
+
+  .stop-phase {
+    font-family: 'Special Elite', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+
+  .stop-place {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    line-height: 1.05;
+    margin-bottom: 4px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  .stop-country {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+
+  .stop-year {
+    font-family: 'Special Elite', monospace;
+    font-size: 13px;
+    color: var(--red);
+    margin-bottom: 22px;
+    padding-bottom: 16px;
+    border-bottom: 1px dashed rgba(26,20,16,0.18);
+  }
+
+  .stop-text {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+  }
+
+  .stop-detail {
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 14px 18px;
+    background: var(--cream);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 4px 4px 0;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .nav-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 26px;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 11px;
+    background: transparent;
+    border: 1px solid rgba(26,20,16,0.2);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s ease;
+  }
+  .nav-btn:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  /* ========= MAP ========= */
+  .map-wrap {
+    position: relative;
+    height: 100vh;
+    width: 100%;
+  }
+  #map {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    width: 100%;
+    height: 100%;
+    background: #d4c8ad;
+  }
+
+  /* sepia/warm filter on map tiles */
+  .leaflet-tile-pane {
+    filter: sepia(0.3) saturate(0.85) brightness(0.97);
+  }
+
+  .leaflet-popup-content-wrapper {
+    background: var(--paper);
+    border-radius: 4px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.18);
+    border: 1px solid rgba(26,20,16,0.1);
+  }
+  .leaflet-popup-content {
+    margin: 12px 16px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .leaflet-popup-tip { background: var(--paper); }
+
+  /* custom Google-Maps-style pin */
+  .custom-pin {
+    width: 34px;
+    height: 44px;
+    position: relative;
+    cursor: pointer;
+    filter: drop-shadow(0 4px 5px rgba(0,0,0,0.35));
+    transition: transform 0.2s ease;
+  }
+  .custom-pin:hover {
+    transform: scale(1.18) translateY(-3px);
+  }
+  .custom-pin.active {
+    transform: scale(1.25) translateY(-4px);
+    z-index: 1000 !important;
+  }
+  .custom-pin svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .pin-num {
+    position: absolute;
+    top: 9px;
+    left: 0; right: 0;
+    text-align: center;
+    color: white;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    pointer-events: none;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.2);
+  }
+
+  /* legend */
+  .legend {
+    position: absolute;
+    bottom: 20px; right: 20px;
+    background: var(--paper);
+    padding: 16px 18px;
+    border-radius: 4px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    font-size: 11px;
+    z-index: 1000;
+    border: 1px solid rgba(26,20,16,0.1);
+    max-width: 220px;
+  }
+  .legend-title {
+    font-family: 'Special Elite', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed rgba(26,20,16,0.15);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 7px;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .legend-item:last-child { margin-bottom: 0; }
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* attribution restyling */
+  .leaflet-control-attribution {
+    background: rgba(250,246,236,0.85) !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 10px !important;
+    color: var(--ink-soft) !important;
+    padding: 3px 8px !important;
+  }
+  .leaflet-control-attribution a { color: var(--red) !important; }
+
+  /* fade-in for info panel */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .info-content {
+    animation: fadeIn 0.35s ease;
+  }
+
+  /* mobile */
+  @media (max-width: 768px) {
+    .app {
+      grid-template-columns: 1fr;
+      grid-template-rows: 50vh 50vh;
+      height: 100vh;
+    }
+    .sidebar {
+      border-right: none;
+      border-bottom: 1px solid rgba(26,20,16,0.12);
+      height: 50vh;
+    }
+    .map-wrap {
+      height: 50vh;
+    }
+    h1 { font-size: 32px; }
+    .legend { font-size: 10px; padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="header">
+      <div class="eyebrow">Cronología en mapa</div>
+      <h1>Roque <em>Dalton</em></h1>
+      <div class="subtitle">poeta y revolucionario</div>
+      <div class="dates">14 mayo 1935 — 10 mayo 1975</div>
+    </div>
+
+    <div class="intro">
+      Roque Dalton vivió en muchos países. Cada pin del mapa muestra un momento importante de su vida. Haz clic en un pin para leer.
+    </div>
+
+    <div class="info-panel" id="infoPanel">
+      <div class="placeholder">
+        <div class="placeholder-icon">◉</div>
+        <p>Haz clic en un pin del mapa para empezar.</p>
+      </div>
+    </div>
+  </aside>
+
+  <div class="map-wrap">
+    <div id="map"></div>
+
+    <div class="legend">
+      <div class="legend-title">Etapas de su vida</div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#2d6a4f"></div>
+        <span>Origen y estudios</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#b3261e"></div>
+        <span>Exilio</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#1a1410"></div>
+        <span>Su muerte</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+
+  // Wait for Leaflet to be ready before running anything.
+  // If the CDN is slow/blocked, we poll until L exists, then init.
+  function initApp() {
+    if (typeof L === 'undefined') {
+      setTimeout(initApp, 50);
+      return;
+    }
+    runMap();
+  }
+
+  function runMap() {
+
+  // ========= STOPS DATA =========
+  // All locations and dates verified against Wikipedia, Academy of American Poets,
+  // EBSCO, Liberation School, and Type Investigations / LRB sources.
+  const stops = [
+    {
+      num: 1,
+      place: "San Salvador",
+      country: "El Salvador",
+      year: "14 de mayo de 1935",
+      phase: "Su origen",
+      phaseClass: "birth",
+      coords: [13.6929, -89.2182],
+      text: "Roque Dalton nació aquí. Su madre era enfermera. Su padre era un hombre rico de Estados Unidos.",
+      detail: "Estudió en una escuela de jesuitas. La escuela era para chicos ricos, pero él no era rico. Esto le hizo enojarse con la sociedad."
+    },
+    {
+      num: 2,
+      place: "Santiago",
+      country: "Chile",
+      year: "1953 a 1955",
+      phase: "Sus estudios",
+      phaseClass: "birth",
+      coords: [-33.4489, -70.6693],
+      text: "A los 18 años se fue a Chile para estudiar leyes. Aquí aprendió mucho sobre el comunismo.",
+      detail: "Conoció al pintor mexicano Diego Rivera. También le gustaron los poemas de Pablo Neruda."
+    },
+    {
+      num: 3,
+      place: "Moscú",
+      country: "Unión Soviética",
+      year: "1957",
+      phase: "Festival",
+      phaseClass: "birth",
+      coords: [55.7558, 37.6173],
+      text: "Viajó a la Unión Soviética para un festival de jóvenes. En este mismo año entró al Partido Comunista de El Salvador.",
+      detail: "Cuando volvió a su país, empezó a organizar protestas contra el gobierno."
+    },
+    {
+      num: 4,
+      place: "Ciudad de México",
+      country: "México",
+      year: "1961 a 1962",
+      phase: "Primer exilio",
+      phaseClass: "exile",
+      coords: [19.4326, -99.1332],
+      text: "En 1960 lo arrestaron. El gobierno lo iba a matar. Pero un golpe militar pasó un día antes y le salvó la vida.",
+      detail: "Después se fue a México. Aquí escribió poemas para sus libros La ventana en el rostro y El turno del ofendido."
+    },
+    {
+      num: 5,
+      place: "La Habana",
+      country: "Cuba",
+      year: "1962 a 1973",
+      phase: "Su nueva casa",
+      phaseClass: "exile",
+      coords: [23.1136, -82.3666],
+      text: "Cuba fue su casa por muchos años. La revolución cubana acababa de pasar. Aquí publicó casi todos sus libros.",
+      detail: "En 1969 ganó un premio muy importante: Casa de las Américas. Lo ganó por su libro Taberna y otros lugares."
+    },
+    {
+      num: 6,
+      place: "Cojutepeque",
+      country: "El Salvador",
+      year: "1965",
+      phase: "La fuga",
+      phaseClass: "exile",
+      coords: [13.7167, -88.9333],
+      text: "Volvió a El Salvador en secreto. Lo arrestaron otra vez. El gobierno lo iba a matar otra vez.",
+      detail: "Pero un terremoto rompió la pared de su celda. Se escapó y se escondió en una procesión religiosa para huir del país."
+    },
+    {
+      num: 7,
+      place: "Praga",
+      country: "Checoslovaquia",
+      year: "1965 a 1967",
+      phase: "Periodista",
+      phaseClass: "exile",
+      coords: [50.0755, 14.4378],
+      text: "En Praga trabajó como periodista. Escribió para una revista comunista internacional.",
+      detail: "Aquí escribió su libro famoso Taberna y otros lugares. También conoció a Miguel Mármol y escribió un libro sobre su vida."
+    },
+    {
+      num: 8,
+      place: "Hanói",
+      country: "Vietnam del Norte",
+      year: "principios de los años 70",
+      phase: "Solidaridad",
+      phaseClass: "exile",
+      coords: [21.0285, 105.8542],
+      text: "Visitó Vietnam del Norte durante la guerra con Estados Unidos. Quería aprender más sobre la lucha revolucionaria.",
+      detail: "Sus poemas de esta época hablan de la pobreza y de las dictaduras de América Latina."
+    },
+    {
+      num: 9,
+      place: "Quezaltepeque",
+      country: "El Salvador",
+      year: "10 de mayo de 1975",
+      phase: "Su muerte",
+      phaseClass: "death",
+      coords: [13.8333, -89.2667],
+      text: "En 1973 volvió a El Salvador con cara nueva (cirugía plástica) y un nombre falso. Se unió a un grupo guerrillero llamado el ERP.",
+      detail: "Cuatro días antes de cumplir 40 años, sus propios compañeros lo mataron. Lo acusaron de ser espía de la CIA. No era verdad."
+    }
+  ];
+
+  // ========= MAP SETUP =========
+  const map = L.map('map', {
+    zoomControl: true,
+    minZoom: 2,
+    maxZoom: 12,
+    worldCopyJump: true,
+    center: [25, -30],
+    zoom: 3
+  });
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 18
+  }).addTo(map);
+
+  // pin colors by phase
+  const phaseColors = {
+    birth: '#2d6a4f',
+    exile: '#b3261e',
+    death: '#1a1410'
+  };
+
+  // create custom pin SVG
+  function createPinIcon(num, phaseClass) {
+    const color = phaseColors[phaseClass];
+    const pinHtml = `
+      <div class="custom-pin" data-num="${num}">
+        <svg viewBox="0 0 32 42" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 0C7.16 0 0 7.16 0 16c0 12 16 26 16 26s16-14 16-26C32 7.16 24.84 0 16 0z"
+                fill="${color}" stroke="white" stroke-width="1.5"/>
+          <circle cx="16" cy="16" r="9" fill="white" fill-opacity="0.15"/>
+        </svg>
+        <div class="pin-num">${num}</div>
+      </div>
+    `;
+    return L.divIcon({
+      className: 'custom-pin-wrap',
+      html: pinHtml,
+      iconSize: [34, 44],
+      iconAnchor: [17, 42],
+      popupAnchor: [0, -38]
+    });
+  }
+
+  const markers = {};
+
+  stops.forEach(stop => {
+    const marker = L.marker(stop.coords, {
+      icon: createPinIcon(stop.num, stop.phaseClass)
+    }).addTo(map);
+
+    marker.bindPopup(`<strong>${stop.place}</strong>, ${stop.country}`, {
+      closeButton: false,
+      offset: [0, -8]
+    });
+
+    marker.on('mouseover', function() { this.openPopup(); });
+    marker.on('mouseout', function() { this.closePopup(); });
+    marker.on('click', () => showStop(stop.num));
+
+    markers[stop.num] = marker;
+  });
+
+  // ========= INFO PANEL =========
+  const infoPanel = document.getElementById('infoPanel');
+
+  function showStop(num) {
+    const stop = stops.find(s => s.num === num);
+    if (!stop) return;
+
+    // highlight active pin
+    document.querySelectorAll('.custom-pin').forEach(el => el.classList.remove('active'));
+    const activePin = document.querySelector(`.custom-pin[data-num="${num}"]`);
+    if (activePin) activePin.classList.add('active');
+
+    const prevDisabled = num === 1 ? 'disabled' : '';
+    const nextDisabled = num === stops.length ? 'disabled' : '';
+
+    infoPanel.innerHTML = `
+      <div class="info-content">
+        <div class="stop-meta">
+          <span class="stop-num">PARADA ${String(num).padStart(2,'0')} / ${String(stops.length).padStart(2,'0')}</span>
+          <span class="stop-phase">${stop.phase}</span>
+        </div>
+        <div class="stop-place">${stop.place}</div>
+        <div class="stop-country">${stop.country}</div>
+        <div class="stop-year">${stop.year}</div>
+        <div class="stop-text">${stop.text}</div>
+        <div class="stop-detail">${stop.detail}</div>
+        <div class="nav-buttons">
+          <button class="nav-btn" id="prevBtn" ${prevDisabled}>← Anterior</button>
+          <button class="nav-btn" id="nextBtn" ${nextDisabled}>Siguiente →</button>
+        </div>
+      </div>
+    `;
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    if (prevBtn) prevBtn.addEventListener('click', () => {
+      if (num > 1) showStop(num - 1);
+    });
+    if (nextBtn) nextBtn.addEventListener('click', () => {
+      if (num < stops.length) showStop(num + 1);
+    });
+
+    // pan map to the stop
+    map.flyTo(stop.coords, 5, { duration: 1.0 });
+  }
+
+  // ========= ENSURE MAP RENDERS PROPERLY =========
+  // Leaflet sometimes initializes before layout settles, so we force a re-check.
+  window.addEventListener('load', () => {
+    setTimeout(() => map.invalidateSize(), 100);
+  });
+  setTimeout(() => map.invalidateSize(), 300);
+
+  } // end runMap
+
+  // start
+  initApp();
+
+</script>
+
+</body>
+</html>
